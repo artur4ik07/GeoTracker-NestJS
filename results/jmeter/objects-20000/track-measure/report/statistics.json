@@ -1,0 +1,34 @@
+{
+  "Total" : {
+    "transaction" : "Total",
+    "sampleCount" : 11548,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 499.547194319363,
+    "medianResTime" : 458.0,
+    "minResTime" : 55.0,
+    "maxResTime" : 1410.0,
+    "pct1ResTime" : 746.1000000000004,
+    "pct2ResTime" : 814.0,
+    "pct3ResTime" : 947.5100000000002,
+    "throughput" : 96.0692150908864,
+    "receivedKBytesPerSec" : 768.2494878540826,
+    "sentKBytesPerSec" : 16.418078750883907
+  },
+  "track" : {
+    "transaction" : "track",
+    "sampleCount" : 11548,
+    "errorCount" : 0,
+    "errorPct" : 0.0,
+    "meanResTime" : 499.547194319363,
+    "medianResTime" : 458.0,
+    "minResTime" : 55.0,
+    "maxResTime" : 1410.0,
+    "pct1ResTime" : 746.1000000000004,
+    "pct2ResTime" : 814.0,
+    "pct3ResTime" : 947.5100000000002,
+    "throughput" : 96.0692150908864,
+    "receivedKBytesPerSec" : 768.2494878540826,
+    "sentKBytesPerSec" : 16.418078750883907
+  }
+}
