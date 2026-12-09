@@ -1,0 +1,14 @@
+{
+    "started_local":  "2026-12-09T20:02:22.0136594+02:00",
+    "op":  "track",
+    "mode":  "warmup",
+    "objects":  12000,
+    "threads":  50,
+    "ramp_up_s":  10,
+    "duration_s":  30,
+    "seed":  1001,
+    "host":  "127.0.0.1",
+    "port":  3443,
+    "jmeter":  "5.6.3",
+    "java":  "openjdk version \"17.0.21.1\" 2026-11-17"
+}
