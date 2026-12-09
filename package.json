@@ -7,7 +7,10 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "tsc -p tsconfig.json",
     "start": "node --max-old-space-size=384 dist/main.js",
-    "gen-cert": "node scripts/gen-cert.cjs"
+    "gen-cert": "node scripts/gen-cert.cjs",
+    "seed": "tsx tools/seed/cli.ts",
+    "prepare-volume": "tsx scripts/prepare-volume.ts",
+    "verify": "tsx tools/verify/verify-dataset.ts"
   },
   "keywords": [],
   "author": "",
@@ -26,7 +29,10 @@
   "devDependencies": {
     "@types/node": "^24.19.4",
     "@types/pg": "^8.23.1",
+    "@types/pg-copy-streams": "^1.2.5",
+    "pg-copy-streams": "^7.0.0",
     "selfsigned": "^5.5.0",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3"
   }
 }
