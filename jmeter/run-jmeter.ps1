@@ -3,8 +3,8 @@ param(
   [Parameter(Mandatory)][ValidateSet('location','track')][string]$Op,
   [Parameter(Mandatory)][ValidateRange(1,50000)][int]$Objects,
   [Parameter(Mandatory)][ValidateSet('warmup','measure')][string]$Mode,
-  [int]$Threads = 50,
-  [int]$RampUp = 10,
+  [int]$Threads = 1,
+  [int]$RampUp = 0,
   [int]$Duration = 0,
   [int]$Seed = 0,
   [string]$TargetHost = '127.0.0.1',
@@ -12,7 +12,7 @@ param(
   [string]$VmSsh = 'artur@127.0.0.1',
   [int]$VmSshPort = 2222,
   [string]$SshKey = "$env:USERPROFILE\.ssh\id_ed25519_geotracker",
-  [string]$OutRoot = 'results\jmeter',
+  [string]$OutRoot = 'results\inc1',
   [switch]$NoVmMetrics,
   [switch]$Force
 )
