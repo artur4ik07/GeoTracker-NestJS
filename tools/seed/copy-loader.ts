@@ -12,6 +12,8 @@ import {
 
 export interface SeedOptions {
   objects: number;
+  /** First object index to emit (default 1); objects from..objects form one interleaved batch. */
+  from?: number;
   seed: number;
   t0: string;
   /** Rows per chunk handed to the COPY stream. */
@@ -20,20 +22,21 @@ export interface SeedOptions {
 
 /**
  * Interleaved row stream: outer loop over steps k = 0..99, inner loop over
- * objects i = 1..N. Neighbouring rows therefore belong to different objects.
+ * objects i = from..N. Neighbouring rows therefore belong to different objects.
  * Yields text chunks in COPY text format: object_id, latitude, longitude, ts.
  */
 export function* rowChunks(opts: SeedOptions): Generator<string> {
   const { objects, seed, t0, chunkRows } = opts;
   const table = buildTimestampTable(t0);
-  const walkers: ObjectWalker[] = new Array(objects);
-  for (let i = 1; i <= objects; i++) walkers[i - 1] = new ObjectWalker(seed, i);
+  const from = opts.from ?? 1;
+  const walkers: ObjectWalker[] = [];
+  for (let i = from; i <= objects; i++) walkers.push(new ObjectWalker(seed, i));
 
   let buf: string[] = [];
   for (let k = 0; k < POINTS_PER_OBJECT; k++) {
     const base = k * STEP_SECONDS;
-    for (let i = 1; i <= objects; i++) {
-      const w = walkers[i - 1];
+    for (const w of walkers) {
+      const i = w.index;
       const p = w.next();
       buf.push(
         `${i}\t${p.latitude.toFixed(6)}\t${p.longitude.toFixed(6)}\t${table[base + w.offsetSeconds]}\n`,

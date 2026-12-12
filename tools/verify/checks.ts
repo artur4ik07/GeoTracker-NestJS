@@ -16,6 +16,10 @@ export interface VerifyOptions {
   t0: string;
   /** Number of objects compared against regeneration. */
   sample: number;
+  /** Database filled in several appended batches (grow mode): interleaving holds per batch. */
+  grown?: boolean;
+  /** Objects present before the last appended batch; both sides of the boundary are sampled. */
+  boundary?: number;
 }
 
 export interface CheckResult {
@@ -106,7 +110,8 @@ export async function runChecks(client: Client, opts: VerifyOptions): Promise<Ch
   add('coordinate bounds', oob.n === 0, `rows outside lat ${LAT_MIN}..${LAT_MAX}, lon ${LON_MIN}..${LON_MAX}: ${oob.n}`);
 
   // 5. Sample equals regeneration by seed.
-  const ids = sampleIds(objects, seed, opts.sample);
+  const extra = opts.boundary ? [opts.boundary, opts.boundary + 1].filter((i) => i <= objects) : [];
+  const ids = [...new Set([...sampleIds(objects, seed, opts.sample), ...extra])].sort((a, b) => a - b);
   let mismatches = 0;
   let firstMismatch = '';
   for (const id of ids) {
@@ -134,6 +139,18 @@ export async function runChecks(client: Client, opts: VerifyOptions): Promise<Ch
   const { pages } = await one('SELECT (pg_relation_size(\'locations\') / 8192)::int AS pages');
   if (objects < 2) {
     add('heap interleaving', true, 'single object, nothing to interleave');
+  } else if (opts.grown) {
+    // Appended batches: the whole heap must still never hold two neighbouring rows of one object.
+    const adj = await one(
+      `SELECT count(*)::int AS n FROM (
+         SELECT object_id = lag(object_id) OVER (ORDER BY ctid) AS same FROM locations
+       ) x WHERE same`,
+    );
+    add(
+      'heap interleaving (per appended batch)',
+      adj.n === 0,
+      `adjacent same-object row pairs in the whole heap (${pages} pages): ${adj.n}`,
+    );
   } else {
     const head = await client.query(
       "SELECT object_id FROM locations WHERE ctid >= '(0,1)'::tid AND ctid < '(40,1)'::tid ORDER BY ctid LIMIT 2000",
@@ -158,7 +175,9 @@ export async function runChecks(client: Client, opts: VerifyOptions): Promise<Ch
   }
 
   // 7. Index-only scans really avoid the heap (visibility map is complete for the sampled objects).
-  const planIds = ids.slice(0, 10);
+  // 10 ids spread over the whole range, so both old and newly appended objects are checked.
+  const n = Math.min(10, ids.length);
+  const planIds = [...new Set(Array.from({ length: n }, (_, j) => ids[Math.round((j * (ids.length - 1)) / Math.max(n - 1, 1))]))];
   const problems: string[] = [];
   for (const id of planIds) {
     for (const [label, sql] of [
