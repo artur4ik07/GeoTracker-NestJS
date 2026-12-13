@@ -1,0 +1,34 @@
+=== table and index state ===
+  heap  |  pkey  | relpages | relallvisible | reltuples 
+--------+--------+----------+---------------+-----------
+ 288 MB | 299 MB |    36802 |         36765 |   5000018
+(1 row)
+
+=== latest (object_id = 25000) ===
+                                                                   QUERY PLAN                                                                    
+-------------------------------------------------------------------------------------------------------------------------------------------------
+ Limit  (cost=0.43..0.47 rows=1 width=24) (actual time=0.089..0.091 rows=1 loops=1)
+   Buffers: shared hit=4
+   ->  Index Only Scan Backward using locations_pkey on locations  (cost=0.43..4.38 rows=100 width=24) (actual time=0.087..0.088 rows=1 loops=1)
+         Index Cond: (object_id = 25000)
+         Heap Fetches: 0
+         Buffers: shared hit=4
+ Planning:
+   Buffers: shared hit=39
+ Planning Time: 0.532 ms
+ Execution Time: 0.139 ms
+(10 rows)
+
+=== track (object_id = 25000) ===
+                                                             QUERY PLAN                                                             
+------------------------------------------------------------------------------------------------------------------------------------
+ Index Only Scan using locations_pkey on locations  (cost=0.43..4.38 rows=100 width=24) (actual time=0.022..0.059 rows=100 loops=1)
+   Index Cond: (object_id = 25000)
+   Heap Fetches: 0
+   Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=5
+ Planning Time: 0.231 ms
+ Execution Time: 0.109 ms
+(8 rows)
+
