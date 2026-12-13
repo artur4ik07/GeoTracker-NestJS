@@ -5,4 +5,5 @@ certs/
 *.log
 *.jtl
 jmeter-results/
-.DS_Storeresults/smoke/
+.DS_Store
+results/smoke/
