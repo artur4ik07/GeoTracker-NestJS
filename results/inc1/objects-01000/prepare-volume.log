@@ -1,0 +1,24 @@
+
+> geotracker@1.0.0 prepare-volume
+> tsx scripts/prepare-volume.ts --objects 1000 --grow
+
+prepare-volume: objects=1000, seed=42, t0=2026-10-27T10:00:00Z, points=100000
+  appending objects 501..1000
+  grow: 1.7 s
+  sizes: heap=5904 kB, index=6272 kB
+verify:
+  verify: 2.1 s
+OK   total rows: count=100000, expected=100000 (1000 x 100)
+OK   object ids: distinct=1000, min=1, max=1000, expected 1..1000
+OK   100 rows per object: objects with a different count: 0
+OK   ts strictly increasing: steps != 60 s: 0, first ts outside [T0, T0+60s): 0
+OK   coordinate bounds: rows outside lat 44.4..52.4, lon 22.1..40.2: 0
+OK   sample equals regeneration: 52 objects compared, mismatches: 0.
+OK   heap interleaving (per appended batch): adjacent same-object row pairs in the whole heap (738 pages): 0
+OK   index-only scans, Heap Fetches 0: 10 objects x 2 queries, problems: none (relallvisible=736, heap pages=738)
+PREPARE-VOLUME PASSED
+
+real	0m6,720s
+user	0m2,962s
+sys	0m2,295s
+active
